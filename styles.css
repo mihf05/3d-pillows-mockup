@@ -71,6 +71,31 @@ h1 {
     font-size: 0.9rem;
 }
 
+.or-divider {
+    margin: 20px 0 10px;
+    color: #999;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.sample-btn {
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #48c6ef 0%, #6f86d6 100%);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(72, 198, 239, 0.4);
+}
+
+.sample-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(72, 198, 239, 0.6);
+}
+
 .pillow-container {
     background: white;
     padding: 40px;

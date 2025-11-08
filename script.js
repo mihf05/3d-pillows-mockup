@@ -17,6 +17,10 @@ const pillowImageBack = document.getElementById('pillowImageBack');
 const resetBtn = document.getElementById('resetBtn');
 const autoRotateBtn = document.getElementById('autoRotateBtn');
 const pillowColor = document.getElementById('pillowColor');
+const useSampleBtn = document.getElementById('useSampleBtn');
+
+// Sample transparent image (using a data URL for a simple demo - you can replace with actual image)
+const sampleImageURL = 'https://i.postimg.cc/qRwPHzL3/soccer-player-team-sport-football-player-jersey-lucas-fbcb79de5014ef59677266580822ceb0.png';
 
 // Initialize
 function init() {
@@ -28,6 +32,7 @@ function init() {
     resetBtn.addEventListener('click', resetView);
     autoRotateBtn.addEventListener('click', toggleAutoRotate);
     pillowColor.addEventListener('input', changePillowColor);
+    useSampleBtn.addEventListener('click', loadSampleImage);
     
     // Mouse events for rotation
     pillow.addEventListener('mousedown', startDragging);
@@ -68,6 +73,18 @@ function handleImageUpload(event) {
         
         reader.readAsDataURL(file);
     }
+}
+
+// Load sample image
+function loadSampleImage() {
+    pillowImage.src = sampleImageURL;
+    pillowImageBack.src = sampleImageURL;
+    pillowContainer.style.display = 'block';
+    
+    // Smooth scroll to pillow
+    setTimeout(() => {
+        pillowContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
 }
 
 // Add depth effect to make it look more like a pillow
