@@ -4,58 +4,67 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D Pillow Generator</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1>3D Pillow Generator</h1>
-        <p class="subtitle">Upload a transparent image to create a 3D pillow effect</p>
-        
-        <div class="upload-section">
-            <label for="imageUpload" class="upload-btn">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-                Choose Image
-            </label>
-            <input type="file" id="imageUpload" accept="image/png, image/jpeg, image/jpg" />
-            <p class="hint">Best with transparent PNG images (remove.bg recommended)</p>
-            <p class="or-divider">OR</p>
-            <button id="useSampleBtn" class="sample-btn">Try Sample Image</button>
+        <div id="upload-screen" class="upload-screen">
+            <header class="main-header">
+                <h1>3D Pillow Generator</h1>
+                <p>Upload a transparent image to create a 3D pillow effect</p>
+            </header>
+
+            <div class="upload-card">
+                <label for="imageUpload" class="choose-image-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Choose Image
+                </label>
+                <input type="file" id="imageUpload" accept="image/png" hidden>
+                
+                <p class="upload-hint">Best with transparent PNG images (remove.bg recommended)</p>
+                
+                <div class="divider">OR</div>
+                
+                <button id="trySample" class="try-sample-btn">Try Sample Image</button>
+            </div>
         </div>
 
-        <div id="pillowContainer" class="pillow-container" style="display: none;">
-            <div class="scene">
-                <div class="pillow" id="pillow">
-                    <div class="pillow-face front">
-                        <img id="pillowImage" src="" alt="Pillow Design">
-                        <div class="pillow-overlay"></div>
-                    </div>
-                    <div class="pillow-face back">
-                        <img id="pillowImageBack" src="" alt="Pillow Back">
-                    </div>
-                    <div class="pillow-face right"></div>
-                    <div class="pillow-face left"></div>
-                    <div class="pillow-face top"></div>
-                    <div class="pillow-face bottom"></div>
+        <div id="editor-screen" class="editor-screen hidden">
+            <header class="editor-header">
+                <h1>3D Pillow Generator</h1>
+            </header>
+
+            <div class="controls">
+                <button id="resetView" class="control-btn">Reset View</button>
+                <button id="autoRotateBtn" class="control-btn active">Auto Rotate</button>
+                <div class="color-control">
+                    <input type="color" id="fabricColor" value="#f5e6d3">
+                    <label for="fabricColor">Pillow Color</label>
+                </div>
+                <button id="changeImage" class="control-btn secondary">Change Image</button>
+            </div>
+
+            <div id="canvas-container">
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Processing image...</p>
+                </div>
+                <div class="interaction-hint">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                    </svg>
+                    Drag to rotate • Scroll to zoom
                 </div>
             </div>
-            
-            <div class="controls">
-                <button id="resetBtn">Reset View</button>
-                <button id="autoRotateBtn">Auto Rotate</button>
-                <label class="control-label">
-                    <input type="color" id="pillowColor" value="#ffffff">
-                    Pillow Color
-                </label>
-            </div>
-            
-            <p class="interaction-hint">🖱️ Drag to rotate • Scroll to zoom</p>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="pillow-generator.js"></script>
 </body>
 </html>
