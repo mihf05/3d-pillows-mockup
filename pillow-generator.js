@@ -241,11 +241,17 @@ class PillowGenerator {
         
         this.pillow.add(pillowMesh);
         
-        // Add the image on top with inset effect
+        // Add the image on front side
         this.addImageToFront(outlinePoints, image);
         
-        // Add stitching seams
+        // Add the mirrored image on back side
+        this.addImageToBack(outlinePoints, image);
+        
+        // Add stitching seams on front
         this.addStitching(outlinePoints, stitchColor);
+        
+        // Add stitching seams on back
+        this.addStitchingBack(outlinePoints, stitchColor);
     }
 
     createFabricTexture(color) {
@@ -375,6 +381,86 @@ class PillowGenerator {
         this.pillow.add(glowMesh);
     }
 
+    addImageToBack(outlinePoints, image) {
+        // Create shape matching the original outline for the back image
+        const imagePoints = outlinePoints.map(p => 
+            new THREE.Vector2(p.x * 0.90, p.y * 0.90)
+        );
+        
+        const imageShape = new THREE.Shape(imagePoints);
+        const imageGeometry = new THREE.ShapeGeometry(imageShape);
+        
+        // Calculate UV coordinates - MIRRORED for back side
+        const positions = imageGeometry.attributes.position;
+        const uvs = [];
+        
+        let minX = Infinity, maxX = -Infinity;
+        let minY = Infinity, maxY = -Infinity;
+        
+        for (let i = 0; i < positions.count; i++) {
+            const x = positions.getX(i);
+            const y = positions.getY(i);
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            minY = Math.min(minY, y);
+            maxY = Math.max(maxY, y);
+        }
+        
+        for (let i = 0; i < positions.count; i++) {
+            const x = positions.getX(i);
+            const y = positions.getY(i);
+            // Mirror the U coordinate for back side
+            const u = 1 - (x - minX) / (maxX - minX);
+            const v = (y - minY) / (maxY - minY);
+            uvs.push(u, v);
+        }
+        
+        imageGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        
+        // Create texture from image
+        const texture = new THREE.Texture(image);
+        texture.needsUpdate = true;
+        texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        
+        const imageMaterial = new THREE.MeshStandardMaterial({
+            map: texture,
+            transparent: true,
+            side: THREE.DoubleSide,
+            roughness: 0.6,
+            metalness: 0.05,
+            alphaTest: 0.1,
+            depthWrite: true
+        });
+        
+        const imageMesh = new THREE.Mesh(imageGeometry, imageMaterial);
+        imageMesh.position.z = -0.31; // Back side (negative z)
+        imageMesh.castShadow = true;
+        imageMesh.receiveShadow = true;
+        
+        this.pillow.add(imageMesh);
+        
+        // Add subtle glow/outline effect on back
+        const glowPoints = imagePoints.map(p => 
+            new THREE.Vector2(p.x * 1.02, p.y * 1.02)
+        );
+        const glowShape = new THREE.Shape(glowPoints);
+        const glowGeometry = new THREE.ShapeGeometry(glowShape);
+        
+        const glowMaterial = new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.15,
+            side: THREE.DoubleSide
+        });
+        
+        const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+        glowMesh.position.z = -0.30;
+        
+        this.pillow.add(glowMesh);
+    }
+
     addStitching(outlinePoints, stitchColor) {
         // Scale points for stitch placement around the image
         const stitchPoints1 = outlinePoints.map(p => 
@@ -394,6 +480,29 @@ class PillowGenerator {
         this.createStitchLine(stitchPoints2, stitchColor);
         
         // Add dashed stitch effect
+        this.createDashedStitch(stitchPoints1, stitchColor);
+        this.createDashedStitch(stitchPoints2, stitchColor);
+    }
+
+    addStitchingBack(outlinePoints, stitchColor) {
+        // Scale points for stitch placement on back side
+        const stitchPoints1 = outlinePoints.map(p => 
+            new THREE.Vector3(p.x * 0.92, p.y * 0.92, -0.32)
+        );
+        
+        const stitchPoints2 = outlinePoints.map(p => 
+            new THREE.Vector3(p.x * 0.88, p.y * 0.88, -0.32)
+        );
+        
+        // Close the loops
+        stitchPoints1.push(stitchPoints1[0].clone());
+        stitchPoints2.push(stitchPoints2[0].clone());
+        
+        // Create double stitch lines on back
+        this.createStitchLine(stitchPoints1, stitchColor);
+        this.createStitchLine(stitchPoints2, stitchColor);
+        
+        // Add dashed stitch effect on back
         this.createDashedStitch(stitchPoints1, stitchColor);
         this.createDashedStitch(stitchPoints2, stitchColor);
     }
