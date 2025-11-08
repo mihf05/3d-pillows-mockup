@@ -79,96 +79,29 @@ class PillowGenerator {
     setupEventListeners() {
         const uploadInput = document.getElementById('imageUpload');
         const fabricColorInput = document.getElementById('fabricColor');
-        const autoRotateBtn = document.getElementById('autoRotateBtn');
+        const stitchColorInput = document.getElementById('stitchColor');
+        const autoRotateCheckbox = document.getElementById('autoRotate');
         const resetViewBtn = document.getElementById('resetView');
-        const trySampleBtn = document.getElementById('trySample');
-        const changeImageBtn = document.getElementById('changeImage');
         
         uploadInput.addEventListener('change', (e) => this.handleImageUpload(e));
         fabricColorInput.addEventListener('input', (e) => this.updateFabricColor(e.target.value));
-        
-        autoRotateBtn.addEventListener('click', () => {
-            this.autoRotateEnabled = !this.autoRotateEnabled;
-            this.controls.autoRotate = this.autoRotateEnabled;
-            autoRotateBtn.classList.toggle('active', this.autoRotateEnabled);
+        stitchColorInput.addEventListener('input', (e) => this.updateStitchColor(e.target.value));
+        autoRotateCheckbox.addEventListener('change', (e) => {
+            this.autoRotateEnabled = e.target.checked;
+            this.controls.autoRotate = e.target.checked;
         });
-        
         resetViewBtn.addEventListener('click', () => this.resetView());
-        trySampleBtn.addEventListener('click', () => this.loadSampleImage());
-        changeImageBtn.addEventListener('click', () => this.showUploadScreen());
-    }
-
-    showUploadScreen() {
-        document.getElementById('upload-screen').classList.remove('hidden');
-        document.getElementById('editor-screen').classList.add('hidden');
-    }
-
-    showEditorScreen() {
-        document.getElementById('upload-screen').classList.add('hidden');
-        document.getElementById('editor-screen').classList.remove('hidden');
-    }
-
-    loadSampleImage() {
-        // Create a sample image (star shape)
-        this.createSampleImage((img) => {
-            this.showEditorScreen();
-            setTimeout(() => {
-                this.createPillowFromImage(img);
-            }, 100);
-        });
-    }
-
-    createSampleImage(callback) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 400;
-        canvas.height = 400;
-        const ctx = canvas.getContext('2d');
-        
-        // Draw a star shape
-        ctx.fillStyle = '#4fd1c5';
-        ctx.beginPath();
-        const centerX = 200;
-        const centerY = 200;
-        const outerRadius = 150;
-        const innerRadius = 70;
-        const points = 5;
-        
-        for (let i = 0; i < points * 2; i++) {
-            const radius = i % 2 === 0 ? outerRadius : innerRadius;
-            const angle = (i * Math.PI) / points - Math.PI / 2;
-            const x = centerX + radius * Math.cos(angle);
-            const y = centerY + radius * Math.sin(angle);
-            
-            if (i === 0) {
-                ctx.moveTo(x, y);
-            } else {
-                ctx.lineTo(x, y);
-            }
-        }
-        ctx.closePath();
-        ctx.fill();
-        
-        // Add gradient
-        const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, outerRadius);
-        gradient.addColorStop(0, '#4fd1c5');
-        gradient.addColorStop(1, '#38b2ac');
-        ctx.fillStyle = gradient;
-        ctx.fill();
-        
-        // Convert to image
-        const img = new Image();
-        img.onload = () => callback(img);
-        img.src = canvas.toDataURL();
     }
 
     handleImageUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
         
-        this.showEditorScreen();
-        
         const loading = document.getElementById('loading');
+        const instructions = document.getElementById('instructions');
+        
         loading.classList.add('active');
+        instructions.classList.add('hidden');
         
         const reader = new FileReader();
         reader.onload = (e) => {

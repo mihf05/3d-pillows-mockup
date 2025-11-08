@@ -8,57 +8,59 @@
 </head>
 <body>
     <div class="container">
-        <div id="upload-screen" class="upload-screen">
-            <header class="main-header">
-                <h1>3D Pillow Generator</h1>
-                <p>Upload a transparent image to create a 3D pillow effect</p>
-            </header>
+        <header>
+            <h1>3D Pillow Generator</h1>
+            <p>Upload a transparent PNG to create a custom 3D pillow</p>
+        </header>
 
-            <div class="upload-card">
-                <label for="imageUpload" class="choose-image-btn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="controls">
+            <div class="upload-section">
+                <label for="imageUpload" class="upload-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="17 8 12 3 7 8"></polyline>
                         <line x1="12" y1="3" x2="12" y2="15"></line>
                     </svg>
-                    Choose Image
+                    Upload Image
                 </label>
                 <input type="file" id="imageUpload" accept="image/png" hidden>
-                
-                <p class="upload-hint">Best with transparent PNG images (remove.bg recommended)</p>
-                
-                <div class="divider">OR</div>
-                
-                <button id="trySample" class="try-sample-btn">Try Sample Image</button>
+            </div>
+
+            <div class="control-group">
+                <label for="fabricColor">Fabric Color:</label>
+                <input type="color" id="fabricColor" value="#f5e6d3">
+            </div>
+
+            <div class="control-group">
+                <label for="stitchColor">Stitch Color:</label>
+                <input type="color" id="stitchColor" value="#8b7355">
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <input type="checkbox" id="autoRotate" checked>
+                    Auto Rotate
+                </label>
+            </div>
+
+            <div class="control-group">
+                <button id="resetView" class="btn">Reset View</button>
             </div>
         </div>
 
-        <div id="editor-screen" class="editor-screen hidden">
-            <header class="editor-header">
-                <h1>3D Pillow Generator</h1>
-            </header>
-
-            <div class="controls">
-                <button id="resetView" class="control-btn">Reset View</button>
-                <button id="autoRotateBtn" class="control-btn active">Auto Rotate</button>
-                <div class="color-control">
-                    <input type="color" id="fabricColor" value="#f5e6d3">
-                    <label for="fabricColor">Pillow Color</label>
-                </div>
-                <button id="changeImage" class="control-btn secondary">Change Image</button>
+        <div id="canvas-container">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Processing image...</p>
             </div>
-
-            <div id="canvas-container">
-                <div id="loading" class="loading">
-                    <div class="spinner"></div>
-                    <p>Processing image...</p>
-                </div>
-                <div class="interaction-hint">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                    </svg>
-                    Drag to rotate • Scroll to zoom
-                </div>
+            <div id="instructions" class="instructions">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <h2>Upload an Image to Get Started</h2>
+                <p>Drag to rotate • Scroll to zoom</p>
             </div>
         </div>
     </div>
